@@ -1,2 +1,2 @@
 # mehdicodex.github.io
-Hamta public link landing pages only (app source and releases are private)
+Hamta public landing pages; APK releases are public, app source is private
