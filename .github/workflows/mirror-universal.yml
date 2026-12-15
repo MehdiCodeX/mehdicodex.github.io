@@ -1,0 +1,35 @@
+name: Mirror universal APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      asset_url:
+        description: Short-lived signed URL for the universal APK
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the signed asset
+        env:
+          ASSET_URL: ${{ inputs.asset_url }}
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 3 --connect-timeout 30 \
+            -o Hamta-universal.apk "$ASSET_URL"
+          ls -lh Hamta-universal.apk
+          sha256sum Hamta-universal.apk
+
+      - name: Upload to the public release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload v3.11.2 Hamta-universal.apk \
+            --repo "${{ github.repository }}" \
+            --clobber
